@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Items - Stock Management</title>
+    <style>
+        /* --- Stock Page එකේ Style එකමයි --- */
+        body {
+            font-family: 'Iskoola Pota', 'Noto Sans Sinhala', Arial, sans-serif;
+            background-color: #f4f4f9; /* Stock Page Background */
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px; /* මැදට වෙන්න හැදුවා */
+            margin: 0 auto;
+        }
+
+        /* Card Look (Stock Page Columns වගේ) */
+        .search-card {
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            border-bottom: 2px solid #007bff; /* Blue line */
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* Back Button Style */
+        .nav-header {
+            margin-bottom: 20px;
+        }
+        .back-btn {
+            text-decoration: none;
+            background-color: #6c757d;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-size: 14px;
+            display: inline-block;
+            transition: 0.3s;
+        }
+        .back-btn:hover {
+            background-color: #5a6268;
+        }
+
+        /* Search Box Style */
+        .search-box {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #007bff; /* Blue border */
+            border-radius: 5px;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+            outline: none;
+        }
+        .search-box:focus {
+            background-color: #eef7ff;
+        }
+
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background-color: #007bff; /* Header Blue */
+            color: white;
+            font-weight: bold;
+        }
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+        .price {
+            font-weight: bold;
+            color: #28a745; /* Green for price */
+            text-align: right;
+        }
+        .id-col {
+            font-weight: bold;
+            color: #007bff;
+            width: 50px;
+            text-align: center;
+        }
+        .tag {
+            font-size: 10px;
+            background-color: #ffc107;
+            padding: 2px 5px;
+            border-radius: 3px;
+            margin-left: 5px;
+            color: #333;
+        }
+        .no-result {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div class="nav-header">
+        <a href="staff.html" class="back-btn">⬅ Back to Dashboard</a>
+    </div>
+
+    <div class="search-card">
+        <h2>භාණ්ඩ සෙවීම (Search Items)</h2>
+        
+        <input type="text" id="searchInput" class="search-box" placeholder="Search by ID, English Name or සිංහල නම...">
+
+        <table id="itemTable">
+            <thead>
+                <tr>
+                    <th class="id-col">ID</th>
+                    <th>විස්තරය (Item Name)</th>
+                    <th style="text-align: right;">මිල (Rs.)</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                </tbody>
+        </table>
+        <div id="noResult" class="no-result">ගැලපෙන භාණ්ඩ හමු නොවීය.</div>
+    </div>
+</div>
+
+<script>
+    // === DATA LIST ===
+    const products = [
+        { id: 1, en: "Bread (450g)", si: "පාන් (450g)", price: 140 },
+        { id: 2, en: "Jumbo slices of bread (Sandwich Bread)", si: "ලොකු පෙති පාන්", price: 370 },
+        { id: 3, en: "Sandwich Bread", si: "සැන්ඩ්විච් පාන්", price: 230 },
+        { id: 4, en: "Roasted Bread (Large)", si: "රෝස් පාන් (ලොකු)", price: 75 },
+        { id: 5, en: "Roasted Bread (Small)", si: "රෝස් පාන් (කුඩා)", price: 35 },
+        { id: 6, en: "Butter Biscuit", si: "බටර් බිස්කට් පැකට්", price: 120 },
+        { id: 7, en: "Wiskirighgha", si: "විස්කිරිඤ්ඤා පැකට්", price: 120 },
+        { id: 8, en: "Baby Rusk", si: "බේබි රස්ක් පැකට්", price: 120 },
+        
+        { id: 9, en: "Parippu Vade", si: "පරිප්පු වඩේ", price: 20, type: "short_eat" },
+        { id: 10, en: "Ulundu Vade", si: "උළුඳු වඩේ", price: 20, type: "short_eat" },
+
+        { id: 11, en: "Ada", si: "අද", price: 40 },
+        { id: 12, en: "Ghanna Kata", si: "ඥාණ කතා", price: 40 },
+        { id: 13, en: "Tea Bun", si: "ටී බනිස්", price: 50 },
+        { id: 14, en: "Coco Bun", si: "වියන් රෝල්", price: 50 },
+        { id: 15, en: "Sugar Bun", si: "සීනි බනිස්", price: 60 },
+        { id: 16, en: "Jam Bun", si: "ජෑම් බනිස්", price: 65 },
+        { id: 17, en: "Seeni Sambal Bun", si: "සීනි සම්බල බනිස්", price: 80 },
+        { id: 18, en: "Fancy Bun", si: "ජෑම් ඩොට් බනිස්", price: 70 },
+        { id: 19, en: "Fish Bun", si: "මාළු බනිස්", price: 80 },
+        
+        { id: 20, en: "Vegetable Rotti", si: "එළවළු රොටි", price: 80, type: "short_eat" },
+        
+        { id: 21, en: "Sponge Cake", si: "ස්පන්ච්", price: 100 },
+        { id: 22, en: "Egg Bun", si: "බිත්තර බනිස්", price: 100, oldPrice: 110 },
+        { id: 23, en: "Cream Bun", si: "ක්‍රීම් බනිස්", price: 100 },
+        { id: 24, en: "Rolls", si: "රෝල්ස්", price: 100 },
+        { id: 25, en: "Sausage Bun", si: "සොසේජස් බනිස්", price: 100 },
+        { id: 26, en: "Pizza Bun", si: "පීසා බනිස්", price: 110 },
+        { id: 27, en: "Chocolate Cream Bun", si: "චොකලට් ක්‍රීම් බනිස්", price: 110 },
+        { id: 28, en: "Egg Patties", si: "බිත්තර පැටිස්", price: 110 },
+        
+        { id: 29, en: "Egg Rotti", si: "බිත්තර රොටි", price: 120, type: "short_eat" },
+        
+        { id: 30, en: "Pastry", si: "පේස්ට්‍රි", price: 120 },
+        { id: 31, en: "Egg Burger Bun", si: "බිත්තර බර්ගර් බනිස්", price: 130 },
+        
+        // Changed Omelet Bun to Omelet Pizza
+        { id: 32, en: "Omelet Pizza", si: "ඔම්ලට් පීසා", price: 130 },
+        
+        { id: 33, en: "Egg Pastry", si: "බිත්තර පේස්ට්‍රි", price: 140 },
+        { id: 34, en: "Chocolate Muffin", si: "චොකලට් මෆින්", price: 150 },
+        { id: 35, en: "Vanilla Muffin", si: "වැනිලා මෆින්", price: 150 },
+        { id: 36, en: "Chicken Burger Bun", si: "චිකන් බර්ගර් බනිස්", price: 150 },
+        { id: 37, en: "Fish Fingers", si: "ෆිෂ් ෆින්ගර්ස්", price: 150 },
+        { id: 38, en: "Doughnut", si: "ඩෝනට්", price: 220 },
+        { id: 39, en: "Egg and Sausage Pastry", si: "බිත්තර සහ සොසේජස් පේස්ට්‍රි", price: 150 },
+        { id: 40, en: "Jumbo", si: "ජම්බෝ", price: 200 },
+        
+        { id: 41, en: "Cutlet", si: "කට්ලට්", price: 40, type: "short_eat" },
+        { id: 42, en: "Fish Rotti", si: "මාළු රොටි", price: 100, type: "short_eat" },
+        
+        { id: 43, en: "Chicken Drumstick", si: "චිකන් ඩ්‍රම්ස්ටික්", price: 170 },
+        { id: 44, en: "Mushroom Bun", si: "බිම්මල් බනිස්", price: 100 },
+        { id: 45, en: "Chicken Pizza", si: "චිකන් පීසා", price: 150 },
+        
+        { id: 46, en: "Vegetable Bun", si: "එළවළු බනිස්", price: 80 },
+
+        // NEW ITEMS ADDED
+        { id: 47, en: "Chicken Bun", si: "චිකන් බනිස්", price: 100 },
+        { id: 48, en: "Cup Cake", si: "කප් කේක්", price: 150 }
+    ];
+
+    const tableBody = document.getElementById('tableBody');
+    const searchInput = document.getElementById('searchInput');
+    const noResult = document.getElementById('noResult');
+
+    // Function to render the table
+    function renderTable(data) {
+        tableBody.innerHTML = '';
+        if (data.length === 0) {
+            noResult.style.display = 'block';
+        } else {
+            noResult.style.display = 'none';
+            data.forEach(item => {
+                const row = document.createElement('tr');
+                
+                // Show Type tag only if type exists
+                const typeTag = item.type ? `<span class="tag">${item.type}</span>` : '';
+
+                row.innerHTML = `
+                    <td class="id-col">${item.id}</td>
+                    <td>
+                        <span style="font-weight: bold;">${item.si}</span><br>
+                        <span style="color: #666; font-size: 13px;">${item.en}</span>
+                        ${typeTag}
+                    </td>
+                    <td class="price">${item.price}.00</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+    }
+
+    // Initial Render
+    renderTable(products);
+
+    // Search Functionality
+    searchInput.addEventListener('input', (e) => {
+        const searchTerm = e.target.value.toLowerCase();
+
+        const filteredProducts = products.filter(item => {
+            const matchId = item.id.toString().includes(searchTerm);
+            const matchEn = item.en.toLowerCase().includes(searchTerm);
+            const matchSi = item.si.toLowerCase().includes(searchTerm);
+            
+            return matchId || matchEn || matchSi;
+        });
+
+        renderTable(filteredProducts);
+    });
+
+</script>
+
+</body>
+</html>

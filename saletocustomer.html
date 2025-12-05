@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+
+<html lang="si">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Sale - City Bakers</title>
+
+    <style>
+
+        body { font-family: 'Iskoola Pota', 'Noto Sans Sinhala', Arial, sans-serif; background-color: #f4f4f9; padding: 20px; }
+
+        .container { max-width: 900px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 20px; }
+
+        
+
+        /* Section Styles */
+
+        .card { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); width: 100%; }
+
+        .left-panel { flex: 1; min-width: 300px; }
+
+        .right-panel { flex: 1; min-width: 300px; border: 2px solid #007bff; background-color: #fdfdfd; display: flex; flex-direction: column; }
+
+
+
+        h2, h3 { color: #333; margin-top: 0; }
+
+        h2 { border-bottom: 2px solid #007bff; padding-bottom: 10px; text-align: center; }
+
+
+
+        /* Back Button */
+
+        .back-btn { text-decoration: none; background-color: #6c757d; color: white; padding: 8px 15px; border-radius: 5px; font-size: 14px; display: inline-block; margin-bottom: 15px; }
+
+        .back-btn:hover { background-color: #5a6268; }
+
+
+
+        /* Inputs & Tables */
+
+        .search-box { width: 100%; padding: 10px; font-size: 16px; border: 2px solid #007bff; border-radius: 5px; box-sizing: border-box; margin-bottom: 10px; }
+
+        
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+
+        th, td { padding: 8px; text-align: left; border-bottom: 1px solid #eee; }
+
+        th { background-color: #007bff; color: white; }
+
+        
+
+        .qty-input { width: 50px; padding: 5px; text-align: center; border: 1px solid #ccc; border-radius: 4px; }
+
+        /* Style for the editable quantity in the cart */
+
+        .cart-qty-input { width: 60px; padding: 5px; text-align: center; border: 2px solid #28a745; border-radius: 4px; font-weight: bold; }
+
+
+
+        .add-btn { background-color: #28a745; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+
+        .add-btn:hover { background-color: #218838; }
+
+        
+
+        .remove-btn { background-color: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+
+        .remove-btn:hover { background-color: #c82333; }
+
+
+
+        /* Bill Section Specifics */
+
+        .bill-summary { margin-top: auto; border-top: 2px solid #333; padding-top: 15px; }
+
+        .bag-select { width: 100%; padding: 10px; font-size: 16px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 5px; background-color: #fff3cd; }
+
+        
+
+        .grand-total { font-size: 24px; font-weight: bold; text-align: right; color: #d35400; margin-bottom: 15px; }
+
+        .item-total { font-weight: bold; text-align: right; }
+
+
+
+        /* Payment Section */
+
+        .payment-section { background-color: #e9ecef; padding: 15px; border-radius: 5px; }
+
+        .payment-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 18px; }
+
+        .cash-input { width: 120px; padding: 8px; font-size: 18px; text-align: right; border: 2px solid #666; border-radius: 5px; }
+
+        .balance-amount { font-size: 22px; font-weight: bold; color: #28a745; }
+
+        .balance-negative { color: #dc3545; }
+
+    </style>
+
+</head>
+
+<body>
+
+
+
+<div style="max-width: 900px; margin: 0 auto;">
+
+    <a href="staff.html" class="back-btn">⬅ Back to Dashboard</a>
+
+</div>
+
+
+
+<div class="container">
+
+    
+
+    <div class="card left-panel">
+
+        <h3>🔍 Select Items</h3>
+
+        <input type="text" id="searchInput" class="search-box" placeholder="Type ID or Name (English/Sinhala)...">
+
+        
+
+        <div style="max-height: 450px; overflow-y: auto;">
+
+            <table id="searchTable">
+
+                <thead>
+
+                    <tr>
+
+                        <th style="width: 40px;">ID</th>
+
+                        <th>Name</th>
+
+                        <th>Price</th>
+
+                        <th>Qty</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="searchTableBody"></tbody>
+
+            </table>
+
+        </div>
+
+        <p id="noResult" style="text-align:center; color:#777; display:none;">No items found.</p>
+
+    </div>
+
+
+
+    <div class="card right-panel">
+
+        <h3 style="text-align: center;">🧾 Current Bill</h3>
+
+        
+
+        <div style="flex-grow: 1; max-height: 300px; overflow-y: auto; margin-bottom: 10px;">
+
+            <table id="billTable">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Item</th>
+
+                        <th>Qty (Edit)</th>
+
+                        <th style="text-align: right;">Total</th>
+
+                        <th></th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="billTableBody">
+
+                    </tbody>
+
+            </table>
+
+        </div>
+
+
+
+        <div class="bill-summary">
+
+            <label style="font-weight: bold;">🛍 Shopping Bag:</label>
+
+            <select id="bagSelector" class="bag-select" onchange="calculateGrandTotal()">
+
+                <option value="0">No Bag (Rs. 0)</option>
+
+                <option value="3">Small (Rs. 3)</option>
+
+                <option value="5">Medium (Rs. 5)</option>
+
+                <option value="10">Large (Rs. 10)</option>
+
+                <option value="15">XL (Rs. 15)</option>
+
+                <option value="20">XXL (Rs. 20)</option>
+
+            </select>
+
+
+
+            <div class="grand-total">
+
+                Total: Rs. <span id="grandTotalDisplay">0.00</span>
+
+            </div>
+
+
+
+            <div class="payment-section">
+
+                <div class="payment-row">
+
+                    <label>Cash (මුදල):</label>
+
+                    <input type="number" id="cashInput" class="cash-input" placeholder="0.00" oninput="calculateBalance()">
+
+                </div>
+
+                <div class="payment-row" style="border-top: 1px solid #ccc; padding-top: 10px;">
+
+                    <label>Change (ඉතුරුව):</label>
+
+                    <span id="balanceDisplay" class="balance-amount">0.00</span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        
+
+        <button onclick="window.location.reload()" style="width:100%; margin-top:15px; padding:10px; background:#666; color:white; border:none; border-radius:5px; cursor:pointer;">New Sale (Clear)</button>
+
+    </div>
+
+</div>
+
+
+
+<script>
+
+    // === DATA LIST ===
+
+    const products = [
+
+        { id: 1, en: "Bread (450g)", si: "පාන් (450g)", price: 140 },
+
+        { id: 2, en: "Jumbo Bread", si: "ලොකු පෙති පාන්", price: 370 },
+
+        { id: 3, en: "Sandwich Bread", si: "සැන්ඩ්විච් පාන්", price: 230 },
+
+        { id: 4, en: "Roast Bread (L)", si: "රෝස් පාන් (ලොකු)", price: 75 },
+
+        { id: 5, en: "Roast Bread (S)", si: "රෝස් පාන් (කුඩා)", price: 35 },
+
+        { id: 6, en: "Butter Biscuit", si: "බටර් බිස්කට් පැකට්", price: 120 },
+
+        { id: 7, en: "Wiskirighgha", si: "විස්කිරිඤ්ඤා පැකට්", price: 120 },
+
+        { id: 8, en: "Baby Rusk", si: "බේබි රස්ක් පැකට්", price: 120 },
+
+        { id: 9, en: "Parippu Vade", si: "පරිප්පු වඩේ", price: 20 },
+
+        { id: 10, en: "Ulundu Vade", si: "උළුඳු වඩේ", price: 20 },
+
+        { id: 11, en: "Ada", si: "අඩ", price: 40 },
+
+        { id: 12, en: "Ghanna Kata", si: "ඥාණ කතා", price: 40 },
+
+        { id: 13, en: "Tea Bun", si: "ටී බනිස්", price: 50 },
+
+        { id: 14, en: "Coco Bun", si: "වියන් රෝල්", price: 50 },
+
+        { id: 15, en: "Sugar Bun", si: "සීනි බනිස්", price: 60 },
+
+        { id: 16, en: "Jam Bun", si: "ජෑම් බනිස්", price: 65 },
+
+        { id: 17, en: "Seeni Sambal Bun", si: "සීනි සම්බල බනිස්", price: 80 },
+
+        { id: 18, en: "Fancy Bun", si: "ජෑම් ඩොට් බනිස්", price: 70 },
+
+        { id: 19, en: "Fish Bun", si: "මාළු බනිස්", price: 80 },
+
+        { id: 20, en: "Vegetable Rotti", si: "එළවළු රොටි", price: 80 },
+
+        { id: 21, en: "Sponge Cake", si: "ස්පන්ච්", price: 100 },
+
+        { id: 22, en: "Egg Bun", si: "බිත්තර බනිස්", price: 100 },
+
+        { id: 23, en: "Cream Bun", si: "ක්‍රීම් බනිස්", price: 100 },
+
+        { id: 24, en: "Rolls", si: "රෝල්ස්", price: 100 },
+
+        { id: 25, en: "Sausage Bun", si: "සොසේජස් බනිස්", price: 100 },
+
+        { id: 26, en: "Pizza Bun", si: "පීසා බනිස්", price: 110 },
+
+        { id: 27, en: "Chocolate Cream Bun", si: "චොකලට් ක්‍රීම් බනිස්", price: 110 },
+
+        { id: 28, en: "Egg Patties", si: "බිත්තර පැටිස්", price: 110 },
+
+        { id: 29, en: "Egg Rotti", si: "බිත්තර රොටි", price: 120 },
+
+        { id: 30, en: "Pastry", si: "පේස්ට්‍රි", price: 120 },
+
+        { id: 31, en: "Egg Burger Bun", si: "බිත්තර බර්ගර් බනිස්", price: 130 },
+
+        { id: 32, en: "Omelet Pizza", si: "ඔම්ලට් පීසා", price: 130 },
+
+        { id: 33, en: "Egg Pastry", si: "බිත්තර පේස්ට්‍රි", price: 140 },
+
+        { id: 34, en: "Chocolate Muffin", si: "චොකලට් මෆින්", price: 150 },
+
+        { id: 35, en: "Vanilla Muffin", si: "වැනිලා මෆින්", price: 150 },
+
+        { id: 36, en: "Chicken Burger Bun", si: "චිකන් බර්ගර් බනිස්", price: 150 },
+
+        { id: 37, en: "Fish Fingers", si: "ෆිෂ් ෆින්ගර්ස්", price: 150 },
+
+        { id: 38, en: "Doughnut", si: "ඩෝනට්", price: 220 },
+
+        { id: 39, en: "Egg and Sausage Pastry", si: "බිත්තර සහ සොසේජස් පේස්ට්‍රි", price: 150 },
+
+        { id: 40, en: "Jumbo", si: "ජම්බෝ", price: 200 },
+
+        { id: 41, en: "Cutlet", si: "කට්ලට්", price: 40 },
+
+        { id: 42, en: "Fish Rotti", si: "මාළු රොටි", price: 100 },
+
+        { id: 43, en: "Chicken Drumstick", si: "චිකන් ඩ්‍රම්ස්ටික්", price: 170 },
+
+        { id: 44, en: "Mushroom Bun", si: "බිම්මල් බනිස්", price: 100 },
+
+        { id: 45, en: "Chicken Pizza", si: "චිකන් පීසා", price: 150 },
+
+        { id: 46, en: "Vegetable Bun", si: "එළවළු බනිස්", price: 80 },
+
+        { id: 47, en: "Chicken Bun", si: "චිකන් බනිස්", price: 100 },
+
+        { id: 48, en: "Cup Cake", si: "කප් කේක්", price: 150 }
+
+    ];
+
+
+
+    let cart = [];
+
+
+
+    const searchTableBody = document.getElementById('searchTableBody');
+
+    const billTableBody = document.getElementById('billTableBody');
+
+    const searchInput = document.getElementById('searchInput');
+
+    const noResult = document.getElementById('noResult');
+
+    
+
+    // Elements for Totals
+
+    const grandTotalDisplay = document.getElementById('grandTotalDisplay');
+
+    const bagSelector = document.getElementById('bagSelector');
+
+    
+
+    // Elements for Payment
+
+    const cashInput = document.getElementById('cashInput');
+
+    const balanceDisplay = document.getElementById('balanceDisplay');
+
+
+
+    // --- 1. RENDER SEARCH LIST ---
+
+    function renderSearchList(data) {
+
+        searchTableBody.innerHTML = '';
+
+        if (data.length === 0) {
+
+            noResult.style.display = 'block';
+
+        } else {
+
+            noResult.style.display = 'none';
+
+            data.forEach(item => {
+
+                const row = document.createElement('tr');
+
+                row.innerHTML = `
+
+                    <td style="color:#007bff; font-weight:bold;">${item.id}</td>
+
+                    <td>${item.si}<br><small style="color:#666;">${item.en}</small></td>
+
+                    <td>${item.price}</td>
+
+                    <td><input type="number" id="qty_${item.id}" class="qty-input" value="1" min="1"></td>
+
+                    <td><button class="add-btn" onclick="addToCart(${item.id})">Add</button></td>
+
+                `;
+
+                searchTableBody.appendChild(row);
+
+            });
+
+        }
+
+    }
+
+
+
+    // --- 2. ADD TO CART FUNCTION ---
+
+    window.addToCart = function(id) {
+
+        const item = products.find(p => p.id === id);
+
+        const qtyInput = document.getElementById(`qty_${id}`);
+
+        const qty = parseInt(qtyInput.value);
+
+
+
+        if (qty > 0) {
+
+            // Check if item already exists in cart
+
+            const existingItem = cart.find(c => c.id === id);
+
+            if (existingItem) {
+
+                existingItem.qty += qty;
+
+            } else {
+
+                cart.push({ ...item, qty: qty });
+
+            }
+
+            
+
+            // Reset input and update view
+
+            qtyInput.value = 1;
+
+            renderCart();
+
+            calculateGrandTotal();
+
+        } else {
+
+            alert("Please enter a valid quantity");
+
+        }
+
+    };
+
+
+
+    // --- 3. RENDER CART (BILL) ---
+
+    function renderCart() {
+
+        billTableBody.innerHTML = '';
+
+        cart.forEach((item, index) => {
+
+            const row = document.createElement('tr');
+
+            const total = item.price * item.qty;
+
+            
+
+            // Here is the EDITABLE QUANTITY INPUT in the cart
+
+            row.innerHTML = `
+
+                <td>${item.si}</td>
+
+                <td style="text-align:center;">
+
+                    <input type="number" 
+
+                           class="cart-qty-input" 
+
+                           value="${item.qty}" 
+
+                           min="1" 
+
+                           onchange="updateItemQty(${index}, this.value)"
+
+                           oninput="updateItemQty(${index}, this.value)"
+
+                    >
+
+                </td>
+
+                <td class="item-total">${total}</td>
+
+                <td style="text-align:center;">
+
+                    <button class="remove-btn" onclick="removeFromCart(${index})">X</button>
+
+                </td>
+
+            `;
+
+            billTableBody.appendChild(row);
+
+        });
+
+    }
+
+
+
+    // --- 4. UPDATE ITEM QUANTITY (New Feature) ---
+
+    window.updateItemQty = function(index, newQty) {
+
+        const qty = parseInt(newQty);
+
+        if (qty > 0) {
+
+            cart[index].qty = qty;
+
+            // Only recalculate totals, don't re-render entire cart immediately to keep focus
+
+            // But to show updated row Total, we simply re-render or update DOM.
+
+            // For simplicity, let's re-render to update the "Item Total" column.
+
+            
+
+            // Note: Re-rendering loses focus, so let's just update the calculations first
+
+            calculateGrandTotal();
+
+            
+
+            // To update the specific row total text without losing focus:
+
+            const total = cart[index].price * cart[index].qty;
+
+            const rows = billTableBody.getElementsByTagName('tr');
+
+            rows[index].getElementsByClassName('item-total')[0].innerText = total;
+
+            
+
+        }
+
+    };
+
+
+
+    // --- 5. REMOVE ITEM ---
+
+    window.removeFromCart = function(index) {
+
+        cart.splice(index, 1);
+
+        renderCart();
+
+        calculateGrandTotal();
+
+    };
+
+
+
+    // --- 6. CALCULATE GRAND TOTAL & BALANCE ---
+
+    window.calculateGrandTotal = function() {
+
+        let subtotal = 0;
+
+        cart.forEach(item => {
+
+            subtotal += (item.price * item.qty);
+
+        });
+
+
+
+        const bagCost = parseInt(bagSelector.value);
+
+        const grandTotal = subtotal + bagCost;
+
+
+
+        grandTotalDisplay.innerText = grandTotal.toFixed(2);
+
+        
+
+        // Always calculate balance when total changes
+
+        calculateBalance();
+
+    };
+
+
+
+    // --- 7. CALCULATE BALANCE (New Feature) ---
+
+    window.calculateBalance = function() {
+
+        const total = parseFloat(grandTotalDisplay.innerText);
+
+        const cash = parseFloat(cashInput.value);
+
+
+
+        if (!isNaN(cash)) {
+
+            const balance = cash - total;
+
+            balanceDisplay.innerText = balance.toFixed(2);
+
+            
+
+            // Visual feedback for negative balance (Shortage)
+
+            if (balance < 0) {
+
+                balanceDisplay.classList.add('balance-negative');
+
+            } else {
+
+                balanceDisplay.classList.remove('balance-negative');
+
+            }
+
+        } else {
+
+            balanceDisplay.innerText = "0.00";
+
+            balanceDisplay.classList.remove('balance-negative');
+
+        }
+
+    };
+
+
+
+    // --- 8. SEARCH FILTER ---
+
+    searchInput.addEventListener('input', (e) => {
+
+        const searchTerm = e.target.value.toLowerCase();
+
+        const filtered = products.filter(item => {
+
+            return item.id.toString().includes(searchTerm) || 
+
+                   item.en.toLowerCase().includes(searchTerm) || 
+
+                   item.si.toLowerCase().includes(searchTerm);
+
+        });
+
+        renderSearchList(filtered);
+
+    });
+
+
+
+    // Initial Render
+
+    renderSearchList(products);
+
+
+
+</script>
+
+
+
+</body>
+
+</html>

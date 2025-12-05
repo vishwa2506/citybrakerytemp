@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>City Bakers - Staff Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f9; margin: 0; padding: 20px; text-align: center; }
+        
+        .dashboard-container {
+            max-width: 600px;
+            margin: 50px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 { color: #333; margin-bottom: 40px; }
+        
+        .btn-container { display: flex; flex-direction: column; gap: 20px; align-items: center; }
+        
+        .action-btn { 
+            text-decoration: none;
+            display: inline-block;
+            width: 100%;
+            max-width: 300px;
+            padding: 20px; 
+            font-size: 20px; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            color: white; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+            text-align: center;
+        }
+
+        .btn-search { background-color: #d35400; }
+        .btn-stock { background-color: #27ae60; }
+        .btn-sale { background-color: #2980b9; } /* අලුත් නිල් පාට බොත්තම */
+        
+        .action-btn:hover { transform: translateY(-2px); opacity: 0.9; }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <h1>City Bakers System</h1>
+        <div class="btn-container">
+            <a href="searchitem.html" class="action-btn btn-search">🔍 Find Item Price</a>
+            <a href="stockmgt.html" class="action-btn btn-stock">📊 Stock Calculator</a>
+            <a href="saletocustomer.html" class="action-btn btn-sale">🛒 Sale to Customer</a>
+        </div>
+    </div>
+
+</body>
+</html>
