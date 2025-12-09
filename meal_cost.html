@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>City Bakers - Meal Cost Calculator</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f9; margin: 0; padding-bottom: 180px; text-align: center; }
+        
+        .container {
+            max-width: 950px;
+            margin: 20px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 { color: #333; margin-bottom: 10px; }
+        .prices-info { font-size: 14px; color: #666; margin-bottom: 20px; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; border: 1px solid #ddd; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: center; font-size: 14px; }
+        th { background-color: #2c3e50; color: white; position: sticky; top: 0; }
+        
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        tr:hover { background-color: #f1f1f1; }
+
+        /* Footer Row Style (New) */
+        tfoot tr { background-color: #ecf0f1; font-weight: bold; }
+        tfoot td { color: #2c3e50; border-top: 2px solid #7f8c8d; }
+
+        /* Individual Total Column Style */
+        .row-total { font-weight: bold; color: #d35400; }
+
+        /* Checkboxes */
+        input[type="checkbox"] { width: 20px; height: 20px; cursor: pointer; accent-color: #d35400; }
+
+        /* Summary Bar at Bottom (Fixed) */
+        .summary-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px 0;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            box-shadow: 0 -4px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+            flex-wrap: wrap;
+        }
+
+        .summary-item { text-align: center; }
+        .summary-item span { display: block; font-size: 11px; color: #ccc; }
+        .summary-item strong { font-size: 16px; color: #f1c40f; }
+        
+        .grand-total { font-size: 20px !important; color: #2ecc71 !important; }
+
+        .btn-home, .btn-pdf {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .btn-home { background-color: #7f8c8d; margin-right: 10px; }
+        .btn-pdf { background-color: #e74c3c; }
+        .btn-pdf:hover { background-color: #c0392b; }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🍽️ City Bakers - කෑම වියදම් විස්තරය</h1>
+        <p class="prices-info">
+            මිල ගණන්: උදේ: <strong>රු. 150</strong> | දවල්: <strong>රු. 200</strong> | රෑ: <strong>රු. 200</strong>
+        </p>
+        
+        <div style="margin-bottom: 15px;">
+            <label>දිනය: </label>
+            <input type="date" id="reportDate" style="padding: 5px;">
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 20%;">නම</th>
+                    <th style="width: 15%;">උදේ (150)</th>
+                    <th style="width: 15%;">දවල් (200)</th>
+                    <th style="width: 15%;">රෑ (200)</th>
+                    <th style="width: 15%; background-color: #d35400;">එකතුව (Rs)</th>
+                </tr>
+            </thead>
+            <tbody id="mealTable">
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td style="text-align: right;">TOTALS:</td>
+                    <td id="ft-morning">0</td>
+                    <td id="ft-lunch">0</td>
+                    <td id="ft-dinner">0</td>
+                    <td id="ft-grand">0</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <br>
+        <a href="staff.html" class="btn-home">🏠 Home</a>
+        <button onclick="downloadPDF()" class="btn-pdf">📄 Download PDF Report</button>
+    </div>
+
+    <div class="summary-bar">
+        <div class="summary-item">
+            <span>උදේ (Count)</span>
+            <strong id="mCount">0</strong>
+        </div>
+        <div class="summary-item">
+            <span>උදේ (Rs)</span>
+            <strong id="mTotal">0</strong>
+        </div>
+        <div style="border-right: 1px solid #555;"></div>
+
+        <div class="summary-item">
+            <span>දවල් (Count)</span>
+            <strong id="lCount">0</strong>
+        </div>
+        <div class="summary-item">
+            <span>දවල් (Rs)</span>
+            <strong id="lTotal">0</strong>
+        </div>
+        <div style="border-right: 1px solid #555;"></div>
+
+        <div class="summary-item">
+            <span>රෑ (Count)</span>
+            <strong id="dCount">0</strong>
+        </div>
+        <div class="summary-item">
+            <span>රෑ (Rs)</span>
+            <strong id="dTotal">0</strong>
+        </div>
+        <div style="border-right: 1px solid #555;"></div>
+
+        <div class="summary-item">
+            <span>මුළු එකතුව (Total)</span>
+            <strong class="grand-total" id="grandTotal">Rs. 0</strong>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('reportDate').valueAsDate = new Date();
+
+        const staffMembers = [
+            "Dhammika", "Susara", "Wimalapala", "Lahiru", 
+            "Supun", "Milinda", "Chathuranga", "Sankalpa", 
+            "Ishan", "Ragu", "Sanjaya", "Viraj", 
+            "Jayathilaka", "Janaka", "Chinthaka", "Vishwa"
+        ];
+
+        const PRICE_MORNING = 150;
+        const PRICE_LUNCH = 200;
+        const PRICE_DINNER = 200;
+
+        const tableBody = document.getElementById('mealTable');
+
+        // Create Table Rows
+        staffMembers.forEach((name, index) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td style="text-align: left; font-weight: bold; padding-left: 20px;">${index + 1}. ${name}</td>
+                <td><input type="checkbox" id="m-${index}" class="chk-morning" onclick="calculate(${index})"></td>
+                <td><input type="checkbox" id="l-${index}" class="chk-lunch" onclick="calculate(${index})"></td>
+                <td><input type="checkbox" id="d-${index}" class="chk-dinner" onclick="calculate(${index})"></td>
+                <td class="row-total" id="t-${index}">0</td>
+            `;
+            tableBody.appendChild(row);
+        });
+
+        function calculate(rowIndex) {
+            // 1. Calculate Individual Row Total
+            if (rowIndex !== undefined) {
+                let pTotal = 0;
+                if(document.getElementById(`m-${rowIndex}`).checked) pTotal += PRICE_MORNING;
+                if(document.getElementById(`l-${rowIndex}`).checked) pTotal += PRICE_LUNCH;
+                if(document.getElementById(`d-${rowIndex}`).checked) pTotal += PRICE_DINNER;
+                document.getElementById(`t-${rowIndex}`).innerText = pTotal;
+            }
+
+            // 2. Calculate Column Totals (Global)
+            const morningCount = document.querySelectorAll('.chk-morning:checked').length;
+            const lunchCount = document.querySelectorAll('.chk-lunch:checked').length;
+            const dinnerCount = document.querySelectorAll('.chk-dinner:checked').length;
+
+            const morningTotal = morningCount * PRICE_MORNING;
+            const lunchTotal = lunchCount * PRICE_LUNCH;
+            const dinnerTotal = dinnerCount * PRICE_DINNER;
+            const grandTotal = morningTotal + lunchTotal + dinnerTotal;
+
+            // Update Bottom Fixed Bar
+            document.getElementById('mCount').innerText = morningCount;
+            document.getElementById('mTotal').innerText = morningTotal;
+            document.getElementById('lCount').innerText = lunchCount;
+            document.getElementById('lTotal').innerText = lunchTotal;
+            document.getElementById('dCount').innerText = dinnerCount;
+            document.getElementById('dTotal').innerText = dinnerTotal;
+            document.getElementById('grandTotal').innerText = "Rs. " + grandTotal;
+
+            // Update Table Footer (New Requirement)
+            document.getElementById('ft-morning').innerText = morningTotal;
+            document.getElementById('ft-lunch').innerText = lunchTotal;
+            document.getElementById('ft-dinner').innerText = dinnerTotal;
+            document.getElementById('ft-grand').innerText = grandTotal;
+        }
+
+        // --- PDF Generation Function ---
+        function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            const dateStr = document.getElementById('reportDate').value;
+
+            // Get Current Totals for Footer
+            const mTot = document.getElementById('mTotal').innerText;
+            const lTot = document.getElementById('lTotal').innerText;
+            const dTot = document.getElementById('dTotal').innerText;
+            const gTot = document.getElementById('grandTotal').innerText.replace("Rs. ", "");
+
+            // Header
+            doc.setFontSize(18);
+            doc.text("City Bakers - Daily Meal Cost Report", 14, 20);
+            doc.setFontSize(12);
+            doc.text("Date: " + dateStr, 14, 28);
+
+            // Table Data
+            const tableRows = staffMembers.map((name, index) => {
+                const isM = document.getElementById(`m-${index}`).checked;
+                const isL = document.getElementById(`l-${index}`).checked;
+                const isD = document.getElementById(`d-${index}`).checked;
+                
+                let pTotal = 0;
+                if(isM) pTotal += PRICE_MORNING;
+                if(isL) pTotal += PRICE_LUNCH;
+                if(isD) pTotal += PRICE_DINNER;
+
+                return [
+                    name,
+                    isM ? PRICE_MORNING : "-",
+                    isL ? PRICE_LUNCH : "-",
+                    isD ? PRICE_DINNER : "-",
+                    pTotal === 0 ? "-" : pTotal
+                ];
+            });
+
+            doc.autoTable({
+                startY: 35,
+                head: [['Staff Name', 'Morning', 'Lunch', 'Dinner', 'Total (Rs)']],
+                body: tableRows,
+                theme: 'grid',
+                headStyles: { fillColor: [44, 62, 80] },
+                columnStyles: {
+                    0: { cellWidth: 50 },
+                    1: { halign: 'center' },
+                    2: { halign: 'center' },
+                    3: { halign: 'center' },
+                    4: { halign: 'right', fontStyle: 'bold' }
+                },
+                // Add Footer with Totals
+                foot: [['TOTALS:', mTot, lTot, dTot, gTot]],
+                footStyles: { fillColor: [211, 84, 0], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center' },
+                
+                // Align the Total Column in Footer to Right
+                didParseCell: function (data) {
+                    if (data.section === 'foot' && data.column.index === 4) {
+                        data.cell.styles.halign = 'right';
+                    }
+                }
+            });
+
+            doc.save(`Meal_Report_${dateStr}.pdf`);
+        }
+    </script>
+
+</body>
+</html>
